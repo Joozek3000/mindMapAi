@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mind Map Canvas Test</title>
+    <style>
+        body { margin: 0; font-family: Arial, sans-serif; }
+        .container { padding: 20px; }
+        .canvas { 
+            position: relative; 
+            width: 800px; 
+            height: 500px; 
+            border: 2px solid #333; 
+            background: #f0f0f0;
+            overflow: hidden;
+        }
+        .node { 
+            position: absolute; 
+            padding: 10px 15px; 
+            background: #4CAF50; 
+            color: white; 
+            border-radius: 8px; 
+            cursor: move; 
+            user-select: none;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+        }
+        .node:hover { background: #45a049; }
+        .node.dragging { opacity: 0.8; z-index: 1000; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Mind Map AI - Canvas Test</h1>
+        <p>Double-click to add nodes, drag to move them</p>
+        
+        <div class="canvas" id="canvas">
+            <div class="node" style="left: 100px; top: 80px;" data-id="1">Welcome</div>
+            <div class="node" style="left: 300px; top: 150px;" data-id="2">Drag me!</div>
+        </div>
+    </div>
+
+    <script>
+        let draggedNode = null;
+        let nodeCount = 3;
+        let offset = { x: 0, y: 0 };
+
+        const canvas = document.getElementById('canvas');
+
+        // Make nodes draggable
+        function makeDraggable(node) {
+            node.addEventListener('mousedown', startDrag);
+        }
+
+        function startDrag(e) {
+            draggedNode = e.target;
+            draggedNode.classList.add('dragging');
+            
+            const rect = draggedNode.getBoundingClientRect();
+            const canvasRect = canvas.getBoundingClientRect();
+            
+            offset.x = e.clientX - rect.left;
+            offset.y = e.clientY - rect.top;
+
+            document.addEventListener('mousemove', drag);
+            document.addEventListener('mouseup', stopDrag);
+            e.preventDefault();
+        }
+
+        function drag(e) {
+            if (!draggedNode) return;
+            
+            const canvasRect = canvas.getBoundingClientRect();
+            const x = e.clientX - canvasRect.left - offset.x;
+            const y = e.clientY - canvasRect.top - offset.y;
+            
+            draggedNode.style.left = Math.max(0, Math.min(canvas.offsetWidth - draggedNode.offsetWidth, x)) + 'px';
+            draggedNode.style.top = Math.max(0, Math.min(canvas.offsetHeight - draggedNode.offsetHeight, y)) + 'px';
+        }
+
+        function stopDrag() {
+            if (draggedNode) {
+                draggedNode.classList.remove('dragging');
+                draggedNode = null;
+            }
+            document.removeEventListener('mousemove', drag);
+            document.removeEventListener('mouseup', stopDrag);
+        }
+
+        // Add new node on double-click
+        canvas.addEventListener('dblclick', (e) => {
+            const canvasRect = canvas.getBoundingClientRect();
+            const x = e.clientX - canvasRect.left - 50;
+            const y = e.clientY - canvasRect.top - 20;
+            
+            const node = document.createElement('div');
+            node.className = 'node';
+            node.style.left = x + 'px';
+            node.style.top = y + 'px';
+            node.textContent = `Node ${nodeCount}`;
+            node.dataset.id = nodeCount;
+            
+            canvas.appendChild(node);
+            makeDraggable(node);
+            nodeCount++;
+        });
+
+        // Initialize existing nodes
+        document.querySelectorAll('.node').forEach(makeDraggable);
+    </script>
+</body>
+</html>
