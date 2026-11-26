@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+venv/
+.venv/
+
+# Builds
+dist/
+build/
+.svelte-kit/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# OS and editor
+.DS_Store
+Thumbs.db
+.vscode/
